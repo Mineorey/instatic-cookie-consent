@@ -21,7 +21,7 @@ The banner and settings dialog are built on [CookieConsent](https://github.com/o
 
 ## Requirements
 
-- Instatic with plugin `apiVersion` 1. Tested with Instatic as of October 2026.
+- Instatic with plugin `apiVersion` 1. Tested with Instatic 0.0.24 and 1.0.0 (December 2026), both as an upgrade of an existing site and as a fresh install.
 - Node.js 22 or newer to build and test the package.
 
 Source, issues and releases: https://github.com/Mineorey/instatic-cookie-consent

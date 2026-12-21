@@ -6,9 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [Unreleased]
+## [1.2.5] - 2026-12-21
 
 ### Changed
+- Verified with Instatic 1.0.0: the manifest passes the 1.0 validator, the plugin keeps its settings, storage and scan results across the upgrade, and the banner, embed blocking and scanner work on published pages. No code changes were needed.
 - Timing tests check linear growth instead of absolute time limits (stable on busy CI machines).
 - CI runs on pushes to `main` and on pull requests only; actions updated to checkout/setup-node v7.
 
