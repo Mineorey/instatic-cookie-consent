@@ -1,4 +1,4 @@
-/*! instatic.consent 1.2.4 | MIT */
+/*! instatic.consent 1.3.3 | MIT */
 /* First layer: the library's equalWeightButtons only equalises "accept" and
    "reject"; "settings" keeps the secondary look. All three must look alike. */
 #cc-main .cm .cm__btns .cm__btn--secondary {
@@ -19,6 +19,12 @@
 }
 #cc-main .cc-svc { display: block; margin-top: 1em; }
 #cc-main .cm__btn:focus-visible, #cc-main .pm__btn:focus-visible, #cc-main a:focus-visible { outline: 3px solid var(--cc-btn-primary-bg); outline-offset: 2px; }
+/* The dialog containers get focus only so screen readers announce the banner.
+   Site-wide focus styles (often box-shadow with !important) would draw a ring
+   around the whole banner; buttons and links keep their focus ring above. */
+#cc-main .cm:focus-visible { outline: none !important; box-shadow: 0 .625em 1.875em rgba(0, 0, 2, .3) !important }
+#cc-main .pm:focus-visible { outline: none !important; box-shadow: 0 .625em 1.875em rgba(0, 0, 2, .3) !important }
+#cc-main div:not(.cm):not(.pm):focus-visible { outline: none !important; box-shadow: none !important }
 .cc-embed {
   display: flex; align-items: center; justify-content: center;
   width: 100%; min-height: 180px; box-sizing: border-box; padding: 24px;
@@ -114,3 +120,53 @@
 @media (max-width: 479.98px) {
   .cc-notice { bottom: 8px; width: calc(100vw - 16px); flex-wrap: wrap; }
 }
+
+/* Own banner graphic (setting artUrl): stands at one side of the first layer.
+   With artOverflow it is larger than the banner and stands out over the top
+   edge; on phones it then sits on the top edge instead of beside the text.
+   Decorative only: no pointer events, hidden from assistive technology. */
+#cc-main .cm.cc-has-art { --cc-art-w: 9.5rem; overflow: visible }
+#cc-main .cm.cc-has-art.cc-art--out { --cc-art-w: 15rem }
+#cc-main .cm.cc-has-art > .cm__footer { border-radius: 0 0 var(--cc-modal-border-radius) var(--cc-modal-border-radius) }
+#cc-main .cc-art { position: absolute; bottom: 0; z-index: 1; display: block; width: var(--cc-art-w); height: auto; max-width: none; pointer-events: none; user-select: none }
+#cc-main .cc-art--left .cc-art { left: 0 }
+#cc-main .cc-art--right .cc-art { right: 0 }
+#cc-main .cc-art--left > .cm__footer { border-bottom-left-radius: 0 }
+#cc-main .cc-art--right > .cm__footer { border-bottom-right-radius: 0 }
+@media screen and (min-width: 641px) {
+  #cc-main .cm.cc-has-art.cc-art--left { padding-left: var(--cc-art-w) }
+  #cc-main .cm.cc-has-art.cc-art--right { padding-right: var(--cc-art-w) }
+  /* the column for the graphic must not squeeze the text */
+  #cc-main .cm--cloud.cc-has-art { max-width: calc(54em + var(--cc-art-w)) }
+  #cc-main .cm--box.cc-has-art { max-width: calc(36em + var(--cc-art-w)) }
+  #cc-main .cm.cc-has-art:not(.cc-art--out) .cc-art { max-height: 100% ; width: auto; max-width: var(--cc-art-w); bottom: 0 }
+}
+@media screen and (max-width: 640px) {
+  /* Phones: the graphic stands behind the top edge. Its lower part reaches
+     into the banner and is cut off there (clip-path), so only the upper part
+     looks out; a soft glow in the banner colour sets it off from the page. */
+  #cc-main .cm.cc-has-art.cc-art--out { --cc-art-w: 7.5rem; --cc-art-hidden: 2.6rem }
+  #cc-main .cm.cc-art--out .cc-art {
+    bottom: calc(100% - var(--cc-art-hidden));
+    clip-path: inset(-2rem -2rem var(--cc-art-hidden) -2rem);
+    filter: drop-shadow(0 0 .3rem #fff);
+    filter: drop-shadow(0 0 .3rem var(--cc-bg));
+  }
+  /* light rising from the banner edge behind the figure */
+  #cc-main .cm.cc-art--out::before {
+    content: ""; position: absolute; z-index: 0; bottom: 100%; width: calc(var(--cc-art-w) + 3.5rem); height: calc(var(--cc-art-w) * 1.05);
+    pointer-events: none;
+    background: radial-gradient(ellipse 52% 100% at 50% 100%, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, .78) 50%, rgba(255, 255, 255, 0) 100%);
+    background: radial-gradient(ellipse 52% 100% at 50% 100%, var(--cc-bg) 0, color-mix(in srgb, var(--cc-bg) 78%, transparent) 50%, transparent 100%);
+  }
+  #cc-main .cm.cc-art--out.cc-art--left::before { left: -.5rem }
+  #cc-main .cm.cc-art--out.cc-art--right::before { right: -.5rem }
+  #cc-main .cm.cc-art--out.cc-art--left .cc-art { left: 1rem }
+  #cc-main .cm.cc-art--out.cc-art--right .cc-art { right: 1rem }
+  #cc-main .cm.cc-has-art:not(.cc-art--out) .cc-art { display: none }
+}
+
+/* First layer: the library caps the text (9.4em in the cloud layout) and makes
+   it scroll, on phones after three or four lines. Let the banner grow with its
+   text instead; only when it would not fit the screen does the text scroll. */
+#cc-main .cm .cm__desc { max-height: max(9.4em, calc(100vh - 20rem)); max-height: max(9.4em, calc(100svh - 20rem)) }

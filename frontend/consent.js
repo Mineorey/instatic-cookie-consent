@@ -1,4 +1,4 @@
-/*! instatic.consent 1.2.4 | MIT */
+/*! instatic.consent 1.3.3 | MIT */
 // Runs synchronously in <head>, before any other page script: guards iframe
 // URLs, renders placeholders and configures the vendored CookieConsent
 // library (loaded with `defer`, so it is ready by DOMContentLoaded).
@@ -23,7 +23,7 @@
   if (!cfgOk) cfg = { enabled: false, revision: 0, texts: FALLBACK, services: [], style: {} }
   // link targets that open the settings (click and direct link)
   var SETTINGS_HASHES = ['#cookie-einstellungen', '#cookie-settings']
-  var VERSION = '1.2.4'
+  var VERSION = '1.3.3'
   // banner layouts of the settings -> CookieConsent guiOptions
   var LAYOUTS = {
     wide: { layout: 'cloud inline', position: 'bottom center' },
@@ -624,13 +624,30 @@
       more: parts.moreLabel ? '<a href="' + moreHash + '" class="cc-more" aria-haspopup="dialog">' + esc(parts.moreLabel) + '</a>' : '',
     })
     var layout = LAYOUTS[cfg.layout] || LAYOUTS.wide
+    // own banner graphic (decorative): replaces the cookie icon, sits at one
+    // side of the first layer and may stand out over its top edge
+    var art = cfg.art && typeof cfg.art.url === 'string' && /^(\/(?!\/)|https?:\/\/)/.test(cfg.art.url) ? cfg.art : null
+    function placeArt(p) {
+      if (!art || modalName(p) !== 'consentModal') return
+      var m = document.querySelector('#cc-main .cm')
+      if (!m || m.querySelector('.cc-art')) return
+      var img = document.createElement('img')
+      img.className = 'cc-art'
+      img.src = art.url
+      img.alt = ''
+      img.setAttribute('aria-hidden', 'true')
+      img.decoding = 'async'
+      m.classList.add('cc-has-art', art.side === 'right' ? 'cc-art--right' : 'cc-art--left')
+      if (art.overflow) m.classList.add('cc-art--out')
+      m.insertBefore(img, m.firstChild)
+    }
 
     applyStyle()
 
     var translation = {}
     translation[lang] = {
       consentModal: {
-        title: (cfg.showIcon !== false ? COOKIE_ICON : '') + esc(T.banner.title), description: bannerText,
+        title: (cfg.showIcon !== false && !art ? COOKIE_ICON : '') + esc(T.banner.title), description: bannerText,
         acceptAllBtn: esc(T.banner.acceptAll), acceptNecessaryBtn: esc(T.banner.rejectAll), showPreferencesBtn: esc(T.banner.settings),
         footer: links.join(''),
       },
@@ -660,7 +677,8 @@
         },
         categories: cats,
         language: { default: lang, translations: translation },
-        onModalShow: focusBanner,
+        onModalReady: placeArt,
+        onModalShow: function (p) { placeArt(p); focusBanner(p) },
         onModalHide: releaseBanner,
         onFirstConsent: function () { markConsent() },
         onConsent: function () { stripConsentId(); scan(document.body) },

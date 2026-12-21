@@ -122,6 +122,19 @@ test('layout and icon settings reach the client config, not the fingerprint', ()
   assert.equal(c({}).fingerprint, c({ layout: 'bar', showIcon: false }).fingerprint)
 })
 
+test('own banner graphic reaches the client config, not the fingerprint', () => {
+  const c = (s) => buildConfig({ ...base, ...yt, ...s }, opts)
+  assert.equal(c({}).client.art, null)
+  assert.deepEqual(c({ artUrl: '/uploads/astronaut.webp' }).client.art, { url: '/uploads/astronaut.webp', side: 'left', overflow: true })
+  assert.deepEqual(c({ artUrl: 'https://cdn.example.com/a.png', artSide: 'right', artOverflow: false }).client.art, { url: 'https://cdn.example.com/a.png', side: 'right', overflow: false })
+  assert.equal(c({ artUrl: '/a.webp', artSide: 'top' }).client.art.side, 'left')
+  const bad = c({ artUrl: 'javascript:alert(1)' })
+  assert.equal(bad.client.art, null)
+  assert.ok(bad.errors.some((e) => e.startsWith('artUrl:')))
+  assert.equal(c({ artUrl: '//evil.example/a.png' }).client.art, null)
+  assert.equal(c({}).fingerprint, c({ artUrl: '/a.webp', artSide: 'right', artOverflow: false }).fingerprint)
+})
+
 test('settings schema has layout, textStyle and showIcon with defaults', () => {
   const s = settingsSchema()
   const f = (id) => s.find((x) => x.id === id)
@@ -133,6 +146,11 @@ test('settings schema has layout, textStyle and showIcon with defaults', () => {
   assert.deepEqual(f('textStyle').options.map((o) => o.value), ['short', 'detailed'])
   assert.equal(f('showIcon').type, 'toggle')
   assert.equal(f('showIcon').default, true)
+  assert.equal(f('artUrl').type, 'text')
+  assert.equal(f('artSide').default, 'left')
+  assert.deepEqual(f('artSide').options.map((o) => o.value), ['left', 'right'])
+  assert.equal(f('artOverflow').type, 'toggle')
+  assert.equal(f('artOverflow').default, true)
   assert.match(f('description').description, /\{servicesShort\}.*\{providers\}.*\{more\}/)
 })
 
