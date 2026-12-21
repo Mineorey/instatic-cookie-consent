@@ -61,6 +61,22 @@ export const CATALOG = [
     match: { iframe: ['^https?://(www\\.)?google\\.[a-z.]+/maps/embed', '^https?://maps\\.google\\.[a-z.]+/', '^https?://(www\\.)?google\\.[a-z.]+/maps\\?.*output=embed'] },
     params: [], loader: null,
   },
+  // Stand: 2026-12-01, Quelle: https://koalendar.com/privacy, https://koalendar.com/dpa (Annex 2: Unterauftragsverarbeiter u. a.
+  // Google Cloud, AWS, Mixpanel, Microsoft Clarity mit Verarbeitung in den USA; Übermittlung über EU-Standardvertragsklauseln),
+  // https://koalendar.com/about ("small office in the United States"). Koalendar veröffentlicht weder Firmenname noch Postanschrift;
+  // Kontakt laut https://koalendar.com/gdpr: dpo@koalendar.com.
+  // Beobachtet (eingebettete Buchungsseite, 2026-12-01): keine Cookies; Anfragen an koalendar.com, api.koalendar.com,
+  // storage.googleapis.com und assets.churnkey.co. Profiling: nicht angegeben; laut Hilfeseite keine Analyse für Gebuchte.
+  {
+    id: 'koalendar', label: 'Koalendar', category: 'media', booking: true,
+    short: { de: 'Terminbuchung über Koalendar', en: 'appointment booking via Koalendar' },
+    provider: { name: 'Koalendar', short: 'Koalendar', address: { de: 'USA (keine Postanschrift veröffentlicht; Kontakt: dpo@koalendar.com)', en: 'USA (no postal address published; contact: dpo@koalendar.com)' }, privacyUrl: 'https://koalendar.com/privacy' },
+    purpose: { de: 'Anzeige des eingebetteten Buchungskalenders und Terminbuchung', en: 'Displaying the embedded booking calendar and booking appointments' },
+    thirdCountries: ['US'], profiling: false, cookies: [],
+    csp: { frame: ['https://koalendar.com'] },
+    match: { iframe: ['^https?://(www\\.)?koalendar\\.com/'] },
+    params: [], loader: null,
+  },
   // Stand: 2026-10-12, Quelle: https://policies.google.com/privacy?hl=en (Name, Anschrift), DPF-Liste (Google LLC aktiv),
   // https://support.google.com/analytics/answer/11397207?hl=en (_ga, _ga_<container-id>),
   // https://analytics.google.com ohne Subdomain: im gtag.js beobachtet (/g/collect); *.analytics.google.com deckt die Apex-Domain nicht ab.

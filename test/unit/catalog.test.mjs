@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { CATALOG, CATEGORIES, getService } from '../../server/lib/catalog.js'
 import { countryLabel } from '../../server/lib/i18n.js'
 
-const EXPECTED = ['youtube', 'vimeo', 'google-maps', 'ga4', 'matomo', 'meta-pixel', 'linkedin', 'tiktok', 'google-ads', 'gtm']
+const EXPECTED = ['youtube', 'vimeo', 'google-maps', 'koalendar', 'ga4', 'matomo', 'meta-pixel', 'linkedin', 'tiktok', 'google-ads', 'gtm']
 
 test('catalog contains all stage-1 services', () => {
   assert.deepEqual(CATALOG.map((s) => s.id).sort(), [...EXPECTED].sort())

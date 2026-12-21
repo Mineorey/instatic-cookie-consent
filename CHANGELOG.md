@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-21
+
+Brings the changes of 1.3.0 to 1.3.2 to the public repository. Those versions ran on a production site but were not released separately. Verified with Instatic 1.0.0 as an upgrade from 1.2.5 and on a fresh install.
+
+### Added
+- Catalog service **Koalendar** (embedded booking pages from `koalendar.com`, category media). While it is active, the media category text also names booking platforms. **Note:** like every catalog service, Koalendar iframes are now blocked even when the service is not activated. If your site embeds Koalendar, activate the service so visitors can consent.
+- Own banner graphic: `artUrl`, `artSide` and `artOverflow` place a decorative image on one side of the first layer instead of the cookie icon. With `artOverflow` it stands out over the top edge; on phones it looks out from behind the top edge with a soft light behind it. Display only, not part of the configuration fingerprint.
+
+### Changed
+- Meta Pixel: automatic events are switched off (`fbq('set', 'autoConfig', false, id)` before `init`). Without it the pixel reports its own `SubscribedButtonClick` events with button texts and page metadata on every click. Only events the site sends itself are measured.
+- The first layer grows with its text instead of scrolling after a few lines (the library capped the text at 9.4em); the text scrolls only when the banner would not fit the screen.
+
+### Fixed
+- Site-wide focus styles no longer draw a ring around the whole banner when it receives focus for screen readers; buttons and links keep their focus ring.
+
 ## [1.2.5] - 2026-12-21
 
 ### Changed

@@ -76,7 +76,7 @@ test('client config carries texts for de and en and all services for the iframe 
   const c = buildConfig({ ...base, formality: 'du', svc_youtube: true }, opts)
   assert.ok(c.client.texts.de.banner.rejectAll && c.client.texts.en.banner.rejectAll)
   assert.match(c.client.texts.de.embed.text, /deine|dein|Dir|dich/i)
-  assert.equal(c.client.services.length, 10)
+  assert.equal(c.client.services.length, 11)
   assert.equal(c.client.validityDays, 360)
 })
 
@@ -234,4 +234,17 @@ test('a catalog service without a vendor privacy URL still produces a valid clie
   const m = c.client.services.find((s) => s.id === 'matomo')
   assert.equal(m.provider.privacyUrl, '')
   assert.equal(c.client.privacyUrl, '/datenschutz')
+})
+
+test('Koalendar: iframe blocked until consent, booking named in the media category text only when active', () => {
+  const on = buildConfig({ ...base, svc_koalendar: true }, opts)
+  const k = on.services.find((s) => s.id === 'koalendar')
+  assert.ok(k && k.enabled)
+  assert.ok(k.match.iframe.some((p) => new RegExp(p).test('https://koalendar.com/e/marketing-check?embed=true')))
+  assert.ok(!k.match.iframe.some((p) => new RegExp(p).test('https://koalendar.com.evil.example/e/x')))
+  assert.deepEqual(on.csp['frame-src'], ['https://koalendar.com'])
+  assert.match(on.client.texts.de.prefs.categories.media.text, /Terminplattformen/)
+  assert.match(on.client.texts.en.prefs.categories.media.text, /booking platforms/)
+  const off = buildConfig({ ...base, svc_youtube: true }, opts)
+  assert.doesNotMatch(off.client.texts.de.prefs.categories.media.text, /Termin/)
 })

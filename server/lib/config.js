@@ -6,6 +6,8 @@ import { parseHostList, cspHosts } from './hosts.js'
 import { HINTS } from './hints.js'
 
 const LAYOUTS = ['wide', 'box', 'bar']
+// catalog services that are booking calendars (category text names them)
+const BOOKING = new Set(CATALOG.filter((d) => d.booking).map((d) => d.id))
 const DIRECTIVES = { script: 'script-src', frame: 'frame-src', connect: 'connect-src', img: 'img-src' }
 
 function str(v) { return typeof v === 'string' ? v.trim() : '' }
@@ -141,6 +143,10 @@ export function buildConfig(settings, { assetBase }) {
     if (textStyle === 'short') { t.banner.title = set.short.title; t.banner.description = set.short.description }
     if (str(title)) t.banner.title = str(title)
     if (str(desc)) t.banner.description = str(desc)
+    // a booking calendar is no video or map: name it in the category text, only then (keeps the fingerprint of other sites)
+    if (active.some((s) => BOOKING.has(s.id)) && t.prefs && t.prefs.categories && t.prefs.categories.media) {
+      t.prefs.categories.media.text = lang === 'en' ? 'Content from video, map and booking platforms embedded on this website.' : 'Inhalte von Video-, Karten- und Terminplattformen, die auf dieser Website eingebettet sind.'
+    }
     texts[lang] = t
     parts[lang] = bannerParts(active, set, lang, textStyle)
   }
@@ -152,7 +158,7 @@ export function buildConfig(settings, { assetBase }) {
   const vm = Number(settings.validityMonths)
   const validityMonths = vm > 0 ? Math.min(13, Math.max(1, Math.floor(vm))) : 12
   const urls = {}
-  for (const k of ['privacyUrl', 'imprintUrl']) {
+  for (const k of ['privacyUrl', 'imprintUrl', 'artUrl']) {
     const raw = str(settings[k])
     urls[k] = raw ? safeUrl(raw) : ''
     if (urls[k] === null) { errors.push(`${k}: nur /pfad, https:// oder http:// erlaubt`); urls[k] = '' }
@@ -164,6 +170,8 @@ export function buildConfig(settings, { assetBase }) {
     privacyUrl: urls.privacyUrl, imprintUrl: urls.imprintUrl,
     layout: LAYOUTS.includes(settings.layout) ? settings.layout : 'wide',
     showIcon: settings.showIcon !== false,
+    // own banner graphic instead of the cookie icon (display only, not part of the fingerprint)
+    art: urls.artUrl ? { url: urls.artUrl, side: settings.artSide === 'right' ? 'right' : 'left', overflow: settings.artOverflow !== false } : null,
     style: {
       accent: str(settings.accentColor), text: str(settings.textColor),
       background: str(settings.backgroundColor), radius: str(settings.radius),
@@ -216,6 +224,9 @@ export function settingsSchema() {
     { id: 'layout', type: 'select', label: 'Banner-Layout', default: 'wide', options: [{ label: 'Breit, mittig', value: 'wide' }, { label: 'Kompakt', value: 'box' }, { label: 'Leiste, volle Breite', value: 'bar' }] },
     { id: 'textStyle', type: 'select', label: 'Banner-Text', default: 'short', options: [{ label: 'Kurz', value: 'short' }, { label: 'Ausführlich', value: 'detailed' }] },
     { id: 'showIcon', type: 'toggle', label: 'Keks-Grafik anzeigen', default: true },
+    { id: 'artUrl', type: 'text', label: 'Eigene Banner-Grafik (optional)', description: 'Bildadresse, z. B. /uploads/… aus der Mediathek. Ersetzt die Keks-Grafik. Am besten ein freigestelltes PNG oder WebP, etwa 500 px breit.' },
+    { id: 'artSide', type: 'select', label: 'Seite der Banner-Grafik', default: 'left', options: [{ label: 'Links', value: 'left' }, { label: 'Rechts', value: 'right' }] },
+    { id: 'artOverflow', type: 'toggle', label: 'Grafik ragt aus dem Banner heraus', default: true, description: 'An: Die Grafik steht am Bannerrand und ragt oben heraus. Aus: Sie bleibt im Banner.' },
     { id: 'title', type: 'text', label: 'Eigener Banner-Titel (Deutsch, optional)' },
     { id: 'description', type: 'textarea', rows: 4, label: 'Eigener Banner-Text (Deutsch, optional)', description: 'Platzhalter: {services} (Dienste mit Anbieter und Zweck), {servicesShort} (Kurzform), {providers}, {countries}, {profiling}, {more} (Link „Mehr erfahren“). Leer = Standardtext.' },
     { id: 'titleEn', type: 'text', label: 'Eigener Banner-Titel (Englisch, optional)' },

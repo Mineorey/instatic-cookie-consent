@@ -1,6 +1,6 @@
 # Cookie Consent for Instatic
 
-A free, MIT-licensed **cookie banner and consent manager** for the [Instatic CMS](https://github.com/corebunch/instatic) (plugin id `instatic.consent`). It blocks YouTube, Vimeo, Google Maps, Google Analytics, Google Ads, Google Tag Manager, Meta Pixel, LinkedIn, TikTok and Matomo until visitors consent.
+A free, MIT-licensed **cookie banner and consent manager** for the [Instatic CMS](https://github.com/corebunch/instatic) (plugin id `instatic.consent`). It blocks YouTube, Vimeo, Google Maps, Koalendar, Google Analytics, Google Ads, Google Tag Manager, Meta Pixel, LinkedIn, TikTok and Matomo until visitors consent.
 
 **Deutsch:** Cookie-Banner / Cookie-Hinweis und Consent-Management für Instatic – DSGVO- und TDDDG-orientiert, blockiert Fremddienste bis zur Einwilligung, mit Platzhaltern für Videos und Karten, Scanner und Prüfmodus. Texte auf Deutsch (Sie oder Du) und Englisch.
 
@@ -46,6 +46,9 @@ Source, issues and releases: https://github.com/Mineorey/instatic-cookie-consent
 | `layout` | select | `wide` (default: centered, buttons beside the text on large screens, stacked on phones), `box` (compact box) or `bar` (full-width bar). |
 | `textStyle` | select | `short` (default) or `detailed` (the longer text of version 1.0). The text is part of the banner configuration: switching to `short` (also by updating from 1.0 with default settings) creates a new revision and asks visitors again; `detailed` keeps the 1.0 configuration. |
 | `showIcon` | toggle | Show a small decorative cookie graphic before the banner title (default on). |
+| `artUrl` | text | Own decorative banner graphic instead of the cookie graphic, for example `/uploads/…` from the media library or an `https://` address. Works best with a cut-out PNG or WebP about 500 px wide. |
+| `artSide` | select | `left` (default) or `right`: the side of the banner the graphic stands on. |
+| `artOverflow` | toggle | On (default): the graphic is larger than the banner and stands out over its top edge; on phones it looks out from behind the top edge with a soft light behind it. Off: it stays inside the banner and is hidden on phones. |
 | `title`, `description` | text, textarea | Custom German banner title and text; they override both text styles. Placeholders in the text: `{services}` (each service with provider and purpose), `{servicesShort}` (short phrases, e.g. "Videos von YouTube und Karten von Google Maps"), `{providers}` (short provider names), `{countries}`, `{profiling}`, `{more}` (the "Mehr erfahren" link to the settings). Empty means default text. |
 | `titleEn`, `descriptionEn` | text, textarea | Custom English title and text, same placeholders. |
 | `svc_<id>` | toggle | Activate a catalog service. |
@@ -70,6 +73,7 @@ The setting labels in the admin are currently in German.
 | `youtube` | YouTube (rewritten to the no-cookie domain) | media | none |
 | `vimeo` | Vimeo | media | none |
 | `google-maps` | Google Maps | media | none |
+| `koalendar` | Koalendar booking calendar (embedded booking page) | media | none |
 | `ga4` | Google Analytics | statistics | `measurementId` (`G-...`) |
 | `matomo` | Matomo (self-hosted) | statistics | `url` (`https://.../`), `siteId` |
 | `meta-pixel` | Meta Pixel | marketing | `pixelId` |

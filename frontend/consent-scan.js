@@ -1,4 +1,4 @@
-/*! instatic.consent 1.2.4 | MIT */
+/*! instatic.consent 1.3.3 | MIT */
 // Check mode (#cc-scan): an overlay that lists which third-party servers this
 // page view contacted, what is stored in the browser and what the guard
 // blocked. Loaded on demand by consent.js; it only reads, never changes

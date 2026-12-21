@@ -9,6 +9,9 @@
   t.async = true
   t.src = 'https://connect.facebook.net/en_US/fbevents.js'
   document.head.appendChild(t)
+  // Automatische Ereignisse aus (z. B. „SubscribedButtonClick“): Das Pixel liest sonst bei jedem Button-Klick
+  // Text und Seitenangaben aus. Gemessen wird nur, was die Website selbst meldet. Muss vor 'init' stehen.
+  n('set', 'autoConfig', false, id)
   n('init', id)
   n('track', 'PageView')
 })()
